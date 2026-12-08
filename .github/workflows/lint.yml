@@ -95,7 +95,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-latest
+          - runner: ubuntu-24.04
             os_name: Linux
           - runner: macos-latest
             os_name: macOS
@@ -145,7 +145,7 @@ jobs:
       - name: Install Qt runtime libraries (Linux)
         if: runner.os == 'Linux'
         shell: bash
-        # PySide6's wheel links against these at load time, but ubuntu-latest
+        # PySide6's wheel links against these at load time, but Ubuntu 24.04
         # doesn't ship them by default -- without them, importing any Qt
         # submodule that needs EGL/PulseAudio fails, which Qt.py's own
         # eager-import step (Qt.py's _install()) turns into a confusing
