@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -70,6 +71,27 @@ class ReleaseAutomationTests(unittest.TestCase):
         repository_root = self.makeRepository(envoy_pin=None)
         with self.assertRaisesRegex(RuntimeError, "Envoy release pin"):
             release_automation.prepareRelease(repository_root, "0.2.0", "0.6.0")
+
+    def testLinuxWheelPatternAcceptsBothPublishedTagOrders(self):
+        """The bootstrap accepts compatible Linux wheels in either tag order."""
+        script = (Path(__file__).parents[1] / "scripts" / "install-envoy-release.ps1").read_text(
+            encoding="utf-8"
+        )
+        match = re.search(r"(?m)^\s*\$wheel_pattern = '([^']*manylinux[^']*)'\s*$", script)
+        assert match is not None
+        pattern = re.compile(match.group(1))
+        for name in (
+            "envoy-0.0.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+            "envoy-0.8.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        ):
+            with self.subTest(name=name):
+                self.assertIsNotNone(pattern.fullmatch(name))
+        for name in (
+            "envoy-0.8.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+            "envoy-0.8.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        ):
+            with self.subTest(name=name):
+                self.assertIsNone(pattern.fullmatch(name))
 
 
 if __name__ == "__main__":

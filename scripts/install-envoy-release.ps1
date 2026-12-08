@@ -46,7 +46,7 @@ if ($is_windows_platform) {
     }
     $envoy_binary_name = "envoy"
 } else {
-    $wheel_pattern = '^envoy-.+-cp310-abi3-manylinux_\d+_\d+_x86_64\.manylinux2014_x86_64\.whl$'
+    $wheel_pattern = '^envoy-.+-cp310-abi3-(?:manylinux_\d+_\d+_x86_64\.manylinux2014_x86_64|manylinux2014_x86_64\.manylinux_\d+_\d+_x86_64)\.whl$'
     $archive_name = "envoy-$ReleaseTag-linux-x86_64-musl.tar.gz"
     $envoy_binary_name = "envoy"
 }
